@@ -1,0 +1,138 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Docker Lecture 3 - 2-Tier Live App</title> 
+    <style> 
+        body { font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; } 
+        .container { max-width: 760px; margin: 0 auto; } 
+        .card { background: #1e293b; border-radius: 10px; padding: 20px; margin-bottom: 20px; border: 1px solid #334155; } 
+        h1 { margin-top: 0; color: #38bdf8; } 
+        .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; } 
+        .badge { background: #0f172a; padding: 6px 12px; border-radius: 6px; font-size: 13px; border: 1px solid #334155; } 
+        .ok { color: #4ade80; border-color: #22c55e; } 
+        .err { color: #f87171; border-color: #ef4444; } 
+        input, textarea { width: 100%; padding: 10px; margin: 8px 0 14px; border-radius: 6px; border: 1px solid #475569; 
+background: #0f172a; color: #fff; box-sizing: border-box; } 
+        button { background: #0284c7; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font
+size: 15px; font-weight: bold; } 
+        button:hover { background: #0369a1; } 
+        .entry { background: #0f172a; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid 
+#38bdf8; } 
+        .meta { font-size: 12px; color: #94a3b8; margin-top: 4px; } 
+        .error-box { background: #450a0a; border: 1px solid #ef4444; padding: 14px; border-radius: 8px; color: #fecaca; } 
+    </style> 
+</head> 
+<body> 
+    <div class="container"> 
+        <div class="card"> 
+            <h1>Docker 2-Tier Guestbook (EC2)</h1> 
+            <div class="badges"> 
+                <span class="badge">App Container: <b>{{ container_id }}</b></span> 
+                <span class="badge">App Private IP: <b>{{ container_ip }}</b></span> 
+                <span class="badge">DB Host (DNS): <b>{{ db_host }}</b></span> 
+                <span class="badge {{ 'ok' if db_status == 'Connected' else 'err' }}"><!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Docker Lecture 3 - 2-Tier Live App</title> 
+    <style> 
+        body { font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; } 
+        .container { max-width: 760px; margin: 0 auto; } 
+        .card { background: #1e293b; border-radius: 10px; padding: 20px; margin-bottom: 20px; border: 1px solid #334155; } 
+        h1 { margin-top: 0; color: #38bdf8; } 
+        .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; } 
+        .badge { background: #0f172a; padding: 6px 12px; border-radius: 6px; font-size: 13px; border: 1px solid #334155; } 
+        .ok { color: #4ade80; border-color: #22c55e; } 
+        .err { color: #f87171; border-color: #ef4444; } 
+        input, textarea { width: 100%; padding: 10px; margin: 8px 0 14px; border-radius: 6px; border: 1px solid #475569; 
+background: #0f172a; color: #fff; box-sizing: border-box; } 
+        button { background: #0284c7; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font
+size: 15px; font-weight: bold; } 
+        button:hover { background: #0369a1; } 
+        .entry { background: #0f172a; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid 
+#38bdf8; } 
+        .meta { font-size: 12px; color: #94a3b8; margin-top: 4px; } 
+        .error-box { background: #450a0a; border: 1px solid #ef4444; padding: 14px; border-radius: 8px; color: #fecaca; } 
+    </style> 
+</head> 
+<body> 
+    <div class="container"> 
+        <div class="card"> 
+            <h1>Docker 2-Tier Guestbook (EC2)</h1> 
+            <div class="badges"> 
+                <span class="badge">App Container: <b>{{ container_id }}</b></span> 
+                <span class="badge">App Private IP: <b>{{ container_ip }}</b></span> 
+                <span class="badge">DB Host (DNS): <b>{{ db_host }}</b></span> 
+                <span class="badge {{ 'ok' if db_status == 'Connected' else 'err' }}">
+ DB Status: <b>{{ db_status }}</b> 
+                </span> 
+            </div> 
+        </div> 
+        {% if error_msg %} 
+        <div class="card error-box"> 
+            <strong>Database Connection Failed!</strong><br> 
+            <small>{{ error_msg }}</small> 
+        </div> 
+        {% else %} 
+        <div class="card"> 
+            <h3>Add Your Attendance / Message</h3> 
+            <form method="POST"> 
+                <input type="text" name="student_name" placeholder="Your Name" required> 
+                <textarea name="note" rows="2" placeholder="Write a message" required></textarea> 
+                <button type="submit">Save to Database</button> 
+            </form> 
+        </div> 
+        <div class="card"> 
+            <h3>Saved Records in PostgreSQL ({{ entries|length }})</h3> 
+            {% if entries %} 
+                {% for row in entries %} 
+                <div class="entry"> 
+                    <strong>#{{ row[0] }} - {{ row[1] }}</strong>: {{ row[2] }} 
+                    <div class="meta">Saved at: {{ row[3] }}</div> 
+                </div> 
+                {% endfor %} 
+            {% else %} 
+                <p>No records yet. Add the first record using the form above.</p> 
+            {% endif %} 
+        </div> 
+        {% endif %} 
+    </div> 
+</body> 
+</html>  DB Status: <b>{{ db_status }}</b> 
+                </span> 
+            </div> 
+        </div> 
+        {% if error_msg %} 
+        <div class="card error-box"> 
+            <strong>Database Connection Failed!</strong><br> 
+            <small>{{ error_msg }}</small> 
+        </div> 
+        {% else %} 
+        <div class="card"> 
+            <h3>Add Your Attendance / Message</h3> 
+            <form method="POST"> 
+                <input type="text" name="student_name" placeholder="Your Name" required> 
+                <textarea name="note" rows="2" placeholder="Write a message" required></textarea> 
+                <button type="submit">Save to Database</button> 
+            </form> 
+        </div> 
+        <div class="card"> 
+            <h3>Saved Records in PostgreSQL ({{ entries|length }})</h3> 
+            {% if entries %} 
+                {% for row in entries %} 
+                <div class="entry"> 
+                    <strong>#{{ row[0] }} - {{ row[1] }}</strong>: {{ row[2] }} 
+                    <div class="meta">Saved at: {{ row[3] }}</div> 
+                </div> 
+                {% endfor %} 
+            {% else %} 
+                <p>No records yet. Add the first record using the form above.</p> 
+            {% endif %} 
+        </div> 
+        {% endif %} 
+    </div> 
+</body> 
+</html>
